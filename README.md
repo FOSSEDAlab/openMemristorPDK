@@ -1,7 +1,12 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo/openmemristorpdk_logo_dark.svg">
+  <img alt="openMemristorPDK logo" src="docs/logo/openmemristorpdk_logo.svg" width="460">
+</picture>
+
 # openMemristorPDK
 
 A bare-minimum, multi-material memristor PDK built from scratch with
-[openPDKcreator](https://github.com/rpicos-uib/openpdkcreator-toolkit)'s own GUI.
+[openPDKcreator](https://github.com/FOSSEDAlab/openpdkcreator-toolkit)'s own GUI.
 It is a teaching PDK: the materials, layers and parameters are illustrative,
 not a qualified process.
 
@@ -29,13 +34,13 @@ Example of the guide published online:
 ## Using it
 
 This repository holds the PDK and its project data only. openPDKcreator itself
-comes from the [openpdkcreator-toolkit](https://github.com/rpicos-uib/openpdkcreator-toolkit)
+comes from the [openpdkcreator-toolkit](https://github.com/FOSSEDAlab/openpdkcreator-toolkit)
 checkout this project lives inside:
 
 ```
-git clone https://github.com/rpicos-uib/openpdkcreator-toolkit.git openPDKcreator
+git clone https://github.com/FOSSEDAlab/openpdkcreator-toolkit.git openPDKcreator
 cd openPDKcreator
-git clone https://github.com/rpicos-uib/openMemristorPDK.git
+git clone https://github.com/FOSSEDAlab/openMemristorPDK.git
 ./start_eda_container.sh --gui-memristor
 ```
 

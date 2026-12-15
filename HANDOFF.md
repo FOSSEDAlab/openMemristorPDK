@@ -56,6 +56,41 @@ tool itself (see `CLAUDE.md`).
   testbench on the 4x4 — DRC and LVS clean, extracted-layout simulation matching the schematic
   (TT: written cell 500 µA, half-selected 6.42 µA, unselected 3.50 µA, margin 142.7).
 
+## External contract: FOSSEDAlab's `pdk-detect`
+
+The peer's own tool (`fossedalab/app/fossedalab/pdkdetect.py`) inspects an exported PDK and
+writes a TOML manifest. For this PDK it currently writes `[pex] from = "lvs"` and `[selftest]
+kind = "devices"` (plus `vdd`/`freq`/`layout`/`netlist`/`layout_cell`/`device.symbol`/
+`device.model`) — **not** because we label anything as such; it infers both fields together,
+from the same branch, by scanning our export's structure. Per the peer (2026-12-15), the rules
+it currently applies:
+
+1. No standard-cell inverter — no `*inv_1` subcircuit under any `libs.ref/*/{cdl,spice}`. If one
+   existed, it would run the transistor self-test instead and keep PEX on Magic.
+2. A device library folder under `libs.tech/xschem/<dir>/` whose name has no `test`/`example`/
+   `demo`/`stdcell`/`_sc`/`std_cell`, holding at least one `.sym` with a MOS-like name or a
+   `type=` of `nmos`/`pmos`/`n`/`resistor`/`capacitor`/`inductor`/`diode`/`npn`/`pnp`/etc. — our
+   memristor symbols pass via `type=n`, giving `devices = ["openmemristorpdk_pr/"]`.
+3. A `libs.ref/<lib>/` reference cell: first `.gd*` file in sorted order, matching
+   `.subckt`/`.ends` body in `cdl`/`spice` whose every line is exactly `X|N <2 nets> <model>`
+   (continuations joined, `*` comments skipped), at most 16 such lines (the cell with the most
+   wins — `crossbar4x4_tio2_au` today), and the CDL cell name must equal the GDS cell name.
+4. A matching device symbol: a `.sym` file stem equal to the model with `_prim` stripped
+   (`memristor_tio2_au.sym`), or failing that any `.sym` containing `model=<model>`.
+
+Self-test correctness (not checked by `pdk-detect` itself, but required for the test it writes
+to actually pass) also depends on: the LVS deck extracting that cell to `N`/`X` lines using the
+real sim-model name with nets named from the BE/TE labels (this *is* the PEX-from-LVS netlist);
+the model library having TT/FF/SS sections with genuinely different currents; and `.spiceinit`
+loading OSDI files via `$PDK_ROOT`/`$PDK`, not relative or `$env(...)` paths.
+
+**What this means for us going forward**: don't add an `inv_1`-style standard-cell subcircuit to
+`libs.ref`, keep the memristor xschem symbols' `type=n` field, keep the `libs.ref` CDL/GDS cell
+pair in the exact `X/N <2 nets> <model>` line format, and keep a `.sym` whose stem or `model=`
+line matches each device's sim-model name — breaking any of these silently drops both TOML
+fields rather than erroring. These rules are the peer's own and may change; they said they'll
+tell us if so.
+
 ## Open items
 
 - Whether `docs/presentation/`'s `.tex`/`.odp` decks are still wanted now that

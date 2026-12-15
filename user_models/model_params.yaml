@@ -1,0 +1,15 @@
+memristor_tio2_au:
+  module: memristor_tio2_au
+  corner_params:
+    Ron: ron_tio2_au
+    Roff: roff_tio2_au
+memristor_tio2_ti:
+  module: memristor_tio2_ti
+  corner_params:
+    Ron: ron_tio2_ti
+    Roff: roff_tio2_ti
+memristor_hfo2_al:
+  module: memristor_hfo2_al
+  corner_params:
+    Ron: ron_hfo2_al
+    Roff: roff_hfo2_al

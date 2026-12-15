@@ -33,23 +33,35 @@ tool itself (see `CLAUDE.md`).
   memristor-pdk-needs.md` were already done before this: the three `device subcircuit` lines in
   `openmemristorpdk.tech` (for the generated LVS deck — confirmed working, 4/16 devices found on
   the 2x2/4x4 crossbars) and the Verilog-A models' own `dx` state-node fix.
-- Everything above, and everything from the previous update, is committed. Not yet pushed.
+- `libs.ref/openmemristorpdk_pr/{gds,cdl}` reference cells now exist (merged `memristor_tio2_au`
+  + `crossbar2x2_tio2_au` + `crossbar4x4_tio2_au`, IHP-style per-cell header comments in the
+  `.cdl`), with real `BE`/`TE`/`BE1..`/`TE1..` pin labels on GDS layers 10/0 and 20/0. Needed a
+  tech-file fix first: Magic's `cifoutput` only emits text shapes from a dedicated `labels <type>
+  port` CIF-layer block, mapped via its own `calma` line to the *same* layer/datatype as the
+  drawing layer — added to `data/openmemristorpdk/libs.tech/magic/openmemristorpdk.tech`.
+  Verified via netgen LVS: "Circuits match uniquely" on both crossbar cells. Also fixed in the
+  same pass: `custom_rules.drc`'s batch-mode convention (now loads the layout explicitly via
+  `source($input[, $topcell])` instead of relying on KLayout's implicit bare-GDS-arg loading,
+  matching the LVS deck and IHP's own real deck) and `memristor_tio2_au.sym` (was a bare
+  `type=subcircuit` stub with no pins/graphics; now a real ngspice-element symbol).
+- A bad `pytest` run in the parent toolkit once deleted this project's `libraries/`, `export/`
+  and `library_index.yaml` for real (a test-suite bug, not anything in this project — see the
+  parent repo's own `HANDOFF.md`). Recovered losslessly via `git checkout` from commit `0d80fe9`
+  and redid the pin-label regen above on top; nothing here was permanently lost.
+- Everything above, and everything from the previous update, is committed **and pushed**
+  (`master` at `79cfa9a`).
+- The FOSSEDAlab-side peer confirmed their crossbar tutorial kit now builds and passes
+  end-to-end against this export: memristor-under-sine corner sweep, crossbar2x2/4x4
+  schematics/symbols using the new `libs.ref` cells as the reference layout, and a write/read
+  testbench on the 4x4 — DRC and LVS clean, extracted-layout simulation matching the schematic
+  (TT: written cell 500 µA, half-selected 6.42 µA, unselected 3.50 µA, margin 142.7).
 
 ## Open items
 
-- A stray `main.py gui` process may still be running in the shared container against the
-  *default* IHP SG13G2 PDK, left over from earlier ad-hoc testing in this project's container —
-  check with `podman exec iic-osic-tools_openpdkcreator_uid_$(id -u) pgrep -af main.py` and kill
-  if unwanted; it's unrelated to this project's own GUI.
 - Whether `docs/presentation/`'s `.tex`/`.odp` decks are still wanted now that
   `docs/for_dummies/` is the real, maintained, published guide — see `CLAUDE.md`'s "two
   parallel tracks" note. Ask before assuming either way.
 - No local LaTeX compiler/LibreOffice on this host; any `.tex` → PDF goes through Overleaf, not
   here.
-- A2's two optional items (reference cells under `libs.ref/openmemristorpdk_pr/{gds,cdl,spice}`,
-  a crossbar KLayout PCell) are not started — the requirements doc marks them optional.
-- Running `tests/test_crossbar2x2.py`/`test_crossbar4x4.py` for real regenerates
-  `libraries/openmemristorpdk_pr/crossbar{2x2,4x4}_tio2_au.gds` in place (harmless — same byte
-  size, just Magic's own export timestamp) and leaves a couple of build-artifact files
-  (`*_gds_export.tcl`, `u.lvsdb`) next to the real ones, matching the already-tracked `*_lvs*.tcl`
-  pattern. Currently uncommitted; ask the user before committing or discarding them.
+- The optional crossbar KLayout PCell (the other A2 item alongside the now-done `libs.ref`
+  cells) is not started — the requirements doc marks it optional.

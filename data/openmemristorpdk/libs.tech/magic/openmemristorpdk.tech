@@ -68,7 +68,11 @@ end
 cifoutput
 style gdsii
  scalefactor 1000 nanometers
+ options calma-permissive-labels
  layer BE_Au be_au
+	calma 10 0
+ layer BE_Au_PIN
+	labels be_au port
 	calma 10 0
  layer MEM_TiO2 mem_tio2
 	calma 11 0
@@ -76,9 +80,18 @@ style gdsii
 	calma 12 0
  layer TE_Au te_au
 	calma 20 0
+ layer TE_Au_PIN
+	labels te_au port
+	calma 20 0
  layer TE_Ti te_ti
 	calma 21 0
+ layer TE_Ti_PIN
+	labels te_ti port
+	calma 21 0
  layer TE_Al te_al
+	calma 22 0
+ layer TE_Al_PIN
+	labels te_al port
 	calma 22 0
  layer VIA1 via1
 	calma 15 0

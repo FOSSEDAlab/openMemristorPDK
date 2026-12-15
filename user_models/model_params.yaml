@@ -3,13 +3,19 @@ memristor_tio2_au:
   corner_params:
     Ron: ron_tio2_au
     Roff: roff_tio2_au
+  lvs_class: memristor_tio2_au_prim
+  lvs_prefix: N
 memristor_tio2_ti:
   module: memristor_tio2_ti
   corner_params:
     Ron: ron_tio2_ti
     Roff: roff_tio2_ti
+  lvs_class: memristor_tio2_ti_prim
+  lvs_prefix: N
 memristor_hfo2_al:
   module: memristor_hfo2_al
   corner_params:
     Ron: ron_hfo2_al
     Roff: roff_hfo2_al
+  lvs_class: memristor_hfo2_al_prim
+  lvs_prefix: N
